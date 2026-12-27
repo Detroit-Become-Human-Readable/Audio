@@ -55,11 +55,13 @@
     {
       "name": "revorb",
       "version": "1.0",
-      "url": "https://github.com/ItsBranK/ReVorb/releases/download/v1.0/ReVorb.exe",
+      "url": null,
       "sha256": "065d95aa0681c0fb275216dc20621756f4cbe45b85c1b65b0bde9c3720cd2374",
       "archive": "exe",
+      "seedArchive": "src/DetroitAudio.Audio/Assets/tool-seeds.zip",
+      "seedMember": "revorb/ReVorb.exe",
       "license": "ISC-style",
-      "source": "https://github.com/ItsBranK/ReVorb",
+      "source": "https://github.com/Detroit-Become-Human-Readable/ReVorb/tree/3b69589891a2200feb16beb9f082d31afed18044",
       "files": [
         "ReVorb.exe"
       ]

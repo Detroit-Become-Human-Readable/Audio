@@ -12,7 +12,7 @@ The C# remake is MIT licensed. Codec tools run as separate executables.
 | vgmstream | Permissive ISC-style notice | https://github.com/vgmstream/vgmstream |
 | libvorbis / libogg | BSD-3-Clause | https://github.com/xiph/vorbis and https://github.com/xiph/ogg |
 | ww2ogg 0.24 | BSD-3-Clause | https://github.com/hcs64/ww2ogg |
-| ReVorb 1.0 | Permissive ISC-style source header | https://github.com/ItsBranK/ReVorb |
+| ReVorb 1.0 | Permissive ISC-style source header | https://github.com/Detroit-Become-Human-Readable/ReVorb/tree/3b69589891a2200feb16beb9f082d31afed18044 |
 | FFmpeg shared LGPL build | LGPL-3.0-or-later; enabled dependencies have additional terms | https://github.com/FFmpeg/FFmpeg and https://github.com/BtbN/FFmpeg-Builds |
 
 The portable folder includes upstream license texts under `tools/notices` and version/hash information in `tools/manifest.json`. The decoder profile includes vgmstream and libvorbis, without optional proprietary-codec DLLs. Original bank/media export does not require a decoder.

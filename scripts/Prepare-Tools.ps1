@@ -8,7 +8,25 @@ $lock = Get-Content -LiteralPath (Join-Path $workspace 'tools/components.lock.js
 foreach ($component in $lock.components) {
     $extension = if ($component.archive -eq 'zip') { '.zip' } else { '.exe' }
     $download = Join-Path $downloads ($component.name + '-pinned' + $extension)
-    if (!(Test-Path -LiteralPath $download)) { Invoke-WebRequest -Uri $component.url -OutFile $download -UseBasicParsing }
+    if ($component.seedArchive) {
+        $seed = Join-Path $workspace $component.seedArchive
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [IO.Compression.ZipFile]::OpenRead($seed)
+        try {
+            $entry = $zip.GetEntry($component.seedMember)
+            if (!$entry) { throw ($component.name + ' missing from local tool seed.') }
+            $temporary = $download + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
+            try {
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$temporary,$false)
+                if ((Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash -ne $component.sha256) {
+                    throw ($component.name + ' embedded executable checksum mismatch.')
+                }
+                Move-Item -LiteralPath $temporary -Destination $download -Force
+            } finally {
+                if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force }
+            }
+        } finally { $zip.Dispose() }
+    } elseif (!(Test-Path -LiteralPath $download)) { Invoke-WebRequest -Uri $component.url -OutFile $download -UseBasicParsing }
     if ((Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash -ne $component.sha256) { throw ($component.name + ' checksum mismatch. No files were installed.') }
     $target = Join-Path $destinationPath $component.name
     New-Item -ItemType Directory -Path $target -Force | Out-Null
@@ -27,14 +45,18 @@ New-Item -ItemType Directory -Path $notices -Force | Out-Null
 $licenses = @(
     @('vgmstream-ISC.txt','https://raw.githubusercontent.com/vgmstream/vgmstream/7dc938fa/COPYING'),
     @('ww2ogg-BSD.txt','https://raw.githubusercontent.com/hcs64/ww2ogg/master/COPYING'),
-    @('ReVorb-ISC.txt','https://raw.githubusercontent.com/ItsBranK/ReVorb/main/revorb.cpp'),
+    @('ReVorb-ISC.txt','tools/revorb-source/revorb.cpp'),
     @('libvorbis-BSD.txt','https://raw.githubusercontent.com/xiph/vorbis/master/COPYING'),
     @('libogg-BSD.txt','https://raw.githubusercontent.com/xiph/ogg/master/COPYING'),
     @('FFmpeg-LGPL-3.txt','https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.1.3/COPYING.LGPLv3'),
     @('GPL-3.txt','https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.1.3/COPYING.GPLv3'))
 foreach ($pair in $licenses) {
-    $response = Invoke-WebRequest -Uri $pair[1] -UseBasicParsing
-    $body = if ($response.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($response.Content) } else { $response.Content }
+    if ($pair[0] -eq 'ReVorb-ISC.txt') {
+        $body = Get-Content -LiteralPath (Join-Path $workspace $pair[1]) -Raw
+    } else {
+        $response = Invoke-WebRequest -Uri $pair[1] -UseBasicParsing
+        $body = if ($response.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($response.Content) } else { $response.Content }
+    }
     if ($pair[0] -like 'ReVorb*') { $body = ($body -split '\*/',2)[0] + '*/' }
     [IO.File]::WriteAllText((Join-Path $notices $pair[0]),$body,[Text.Encoding]::UTF8)
 }

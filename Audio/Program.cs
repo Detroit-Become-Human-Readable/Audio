@@ -965,9 +965,17 @@ namespace DetroitAudioExtractor
             if (!System.IO.File.Exists(revorbPath))
             {
             Console.ForegroundColor = ConsoleColor.DarkYellow;
-            Console.WriteLine("ReVorb.exe not found. Downloading ReVorb...");
+            Console.WriteLine("ReVorb.exe not found. Installing bundled ReVorb...");
             Console.ResetColor();
-            await DownloadFileAsync("https://github.com/ItsBranK/ReVorb/releases/download/v1.0/ReVorb.exe", revorbPath).ConfigureAwait(false);
+            try
+            {
+                await ReVorbSeed.InstallAsync(revorbPath).ConfigureAwait(false);
+                Console.WriteLine("Verified ReVorb.exe installed successfully.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to install ReVorb: {ex.Message}");
+            }
             }
         }
 

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -33,6 +33,11 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\src\DetroitAudio.Audio\Assets\tool-seeds.zip" LogicalName="DetroitAudioExtractor.ReVorbSeed.zip" />
+    <None Include="..\tools\revorb-source\ReVorb-NOTICES.txt" Link="ReVorb-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
